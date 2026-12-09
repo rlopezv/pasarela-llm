@@ -1,0 +1,42 @@
+# Hoja de ruta
+
+| Revisado | Estado |
+|---|---|
+| 9 de diciembre de 2026 | Fase 1 hecha y probada sin GPU; falta probar el modo local con GPU en WSL |
+
+Este repositorio sustituye a `ollama-environment`, que se archivará cuando la fase 1 funcione en el equipo del autor. Sirve también de base para el banco de pruebas V1 de la [guía](https://github.com/rlopezv/guia-flujos-agentes) (modelos locales por rol).
+
+## Fase 1 · Circuito local y simulado
+
+- [x] Analizador de Presidio en español (spaCy `es_core_news_md`, NIF/NIE/CIF/IBAN/tarjeta/teléfono/secretos).
+- [x] Proveedor simulado que registra lo recibido.
+- [x] Pasarela con modos `local` y `simulado`, políticas como guardrails a nivel de modelo.
+- [x] Corpus sintético con dígitos de control válidos y evaluación de fugas (`make prueba`).
+- [x] Red interna sin salida y puertos solo en `127.0.0.1`.
+- [ ] Probar `make arrancar` con GPU en WSL2 (RTX 5060 Ti, 16 GB) y el modo local con los modelos de `.env`.
+- [ ] Workflow de GitHub Actions con `make comprobar` y `make prueba GPU=0`.
+
+## Fase 2 · Modos comerciales
+
+- [ ] Postgres para claves virtuales, presupuestos y registro de gasto.
+- [ ] Modo `publico` con una API de nivel gratuito: política estricta y límite de peticiones.
+- [ ] Modo `suscripcion` con plan de ChatGPT (`chatgpt/`) y con Claude Code: **comprobar si los guardrails se aplican** a ese tráfico (enviar un DNI y ver qué llega). Actualizar la matriz de canales de la ficha de anonimización con el resultado.
+- [ ] Modo `corporativo` como plantilla documentada; probarlo con una clave propia (valida la configuración, no el contrato).
+- [ ] Pruebas de política por modo con la misma estructura: un dato que se bloquea, uno que se seudonimiza y uno que pasa.
+- [ ] Detector de categorías especiales (lista de términos o LLM local) para el modo corporativo.
+
+## Fase 3 · Clientes
+
+- [ ] OpenCode contra la pasarela: proveedor compatible con OpenAI y modelos por `<modo>/<rol>`.
+- [ ] Open WebUI apuntando a la pasarela, con autenticación.
+- [ ] Mesa de anonimización servida como página estática y comparada con la pasarela sobre el mismo corpus (cuando la mesa tenga su lógica separada en un módulo).
+
+## Fase 4 · Observabilidad
+
+- [ ] Prometheus y Grafana con un panel provisionado: peticiones, latencia, tokens, bloqueos por modo y uso de GPU.
+
+## Mejoras de detección (continuas)
+
+- [ ] Ampliar el corpus: direcciones, fechas, referencias de expediente, texto sin datos con falsos positivos típicos.
+- [ ] Medir falsos positivos (texto alterado sin necesidad), no solo fugas.
+- [ ] Comparar detectores: Presidio con spaCy `md` y `lg`, y un LLM local como detector.

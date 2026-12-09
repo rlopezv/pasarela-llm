@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: EUPL-1.2
+supported_languages:
+  - es
+default_score_threshold: 0

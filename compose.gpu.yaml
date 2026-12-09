@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: EUPL-1.2
+# Reserva de GPU NVIDIA para Ollama. Requiere NVIDIA Container Toolkit.
+# Se aplica por defecto desde el Makefile (GPU=1); para usar solo CPU: make arrancar GPU=0
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

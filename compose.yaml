@@ -1,0 +1,114 @@
+# SPDX-License-Identifier: EUPL-1.2
+# Pasarela LLM · fase 1: modos local y simulado.
+#
+# Redes:
+#   interna  sin salida a internet (internal: true). Todos los servicios.
+#   salida   con salida a internet. Solo la pasarela (única vía hacia proveedores
+#            externos) y Ollama (para descargar modelos).
+# Puertos: solo la pasarela se publica, y solo en 127.0.0.1.
+
+name: pasarela-llm
+
+networks:
+  interna:
+    internal: true
+  salida: {}
+
+volumes:
+  ollama-modelos: {}
+
+services:
+  litellm:
+    image: ghcr.io/berriai/litellm:v1.111.0
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    volumes:
+      - ./litellm/config.yaml:/app/config.yaml:ro
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?Define LITELLM_MASTER_KEY en .env}
+      PRESIDIO_ANALYZER_API_BASE: http://presidio-analizador:3000
+      PRESIDIO_ANONYMIZER_API_BASE: http://presidio-anonimizador:3000
+      OLLAMA_MODELO_PRINCIPAL: ${OLLAMA_MODELO_PRINCIPAL}
+      OLLAMA_MODELO_LIGERO: ${OLLAMA_MODELO_LIGERO}
+    ports:
+      - "127.0.0.1:${PASARELA_PUERTO:-4000}:4000"
+    networks: [interna, salida]
+    depends_on:
+      presidio-analizador: {condition: service_healthy}
+      presidio-anonimizador: {condition: service_healthy}
+      simulador: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:4000/health/liveliness')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  presidio-analizador:
+    build: ./presidio/analizador
+    image: pasarela-llm/presidio-analizador:2.2.362-es
+    networks: [interna]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 60s
+    restart: unless-stopped
+
+  presidio-anonimizador:
+    image: mcr.microsoft.com/presidio-anonymizer:2.2.362
+    networks: [interna]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+  simulador:
+    build: ./simulador
+    image: pasarela-llm/simulador:0.1
+    networks: [interna]
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:0.40.16
+    volumes:
+      - ollama-modelos:/root/.ollama
+    networks: [interna, salida]   # salida solo para descargar modelos
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  # Descarga los modelos de MODELOS_OLLAMA una vez y termina.
+  ollama-descarga:
+    image: ollama/ollama:0.40.16
+    entrypoint: ["/bin/sh", "-c", "for m in $${MODELOS}; do echo \"Descargando $$m\"; ollama pull \"$$m\" || exit 1; done"]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      MODELOS: ${MODELOS_OLLAMA}
+    networks: [interna]
+    depends_on:
+      ollama: {condition: service_healthy}
+    restart: "no"
+
+  # Evaluación de fugas: se ejecuta con «make prueba».
+  evaluacion:
+    profiles: [evaluacion]
+    image: pasarela-llm/simulador:0.1
+    working_dir: /evaluacion
+    entrypoint: ["python", "evaluar.py"]
+    volumes:
+      - ./evaluacion:/evaluacion:ro
+    environment:
+      PASARELA_URL: http://litellm:4000
+      PASARELA_CLAVE: ${LITELLM_MASTER_KEY}
+      SIMULADOR_URL: http://simulador:8000
+    networks: [interna]
+    depends_on:
+      litellm: {condition: service_healthy}

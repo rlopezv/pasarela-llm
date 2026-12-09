@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: EUPL-1.2
+# Motor de lenguaje del analizador: spaCy en español.
+nlp_engine_name: spacy
+models:
+  - lang_code: es
+    model_name: es_core_news_md
+
+ner_model_configuration:
+  model_to_presidio_entity_mapping:
+    PER: PERSON
+    LOC: LOCATION
+  low_confidence_score_multiplier: 0.4
+  low_score_entity_names: []
+  # ORG y MISC dan muchos falsos positivos en español; las organizaciones
+  # concretas se cubren mejor con un diccionario.
+  labels_to_ignore:
+    - ORG
+    - MISC

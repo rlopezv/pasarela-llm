@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: EUPL-1.2
+// Configuración de OpenCode 2 para trabajar en este repositorio.
+// Aplica a la propia guía el contrato mínimo de repositorio del marco
+// (docs/ejemplos/opencode/marco.md). Comprobar con: opencode debug config
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    // Por defecto, preguntar antes de ejecutar cualquier comando
+    { "action": "shell", "resource": "*", "effect": "ask" },
+
+    // Comandos del proyecto: comprobaciones y estado
+    { "action": "shell", "resource": "make comprobar*", "effect": "allow" },
+    { "action": "shell", "resource": "make prueba*", "effect": "allow" },
+    { "action": "shell", "resource": "make estado*", "effect": "allow" },
+    { "action": "shell", "resource": "docker compose * ps*", "effect": "allow" },
+    { "action": "shell", "resource": "docker compose * logs*", "effect": "allow" },
+
+    // Git de solo lectura
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git show *", "effect": "allow" },
+
+    // No salir del repositorio sin avisar (en WSL, /mnt/c da acceso a Windows)
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+
+    // Contenido externo: con aprobación (riesgo de inyección de instrucciones)
+    { "action": "webfetch", "resource": "*", "effect": "ask" },
+    { "action": "websearch", "resource": "*", "effect": "ask" }
+  ],
+  "policies": [
+    // Nunca, aunque se apruebe en la sesión
+    { "action": "tool.use", "resource": "read:*.env", "effect": "deny" },
+    { "action": "tool.use", "resource": "read:*.env.*", "effect": "deny" },
+    { "action": "tool.use", "resource": "read:*auth.json", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push --force*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push -f*", "effect": "deny" }
+  ]
+}

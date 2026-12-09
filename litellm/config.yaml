@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: EUPL-1.2
+# Configuración de la pasarela.
+#
+# Cada modelo se pide como <modo>/<rol>. El modo decide el destino y la política
+# de datos; el rol decide la capacidad (razonamiento, implementacion, revision, ligero).
+# Las políticas se aplican como guardrails a nivel de modelo: van con el alias y el
+# cliente no puede quitarlas. (Los guardrails por clave o por equipo son de la
+# edición Enterprise de LiteLLM.)
+#
+# Fase 1: modos local y simulado. Los modos corporativo, suscripcion y publico
+# están al final como plantilla comentada (fase 2).
+
+guardrails:
+  # Política de los modos suscripcion y publico: seudonimizar y bloquear secretos.
+  - guardrail_name: anonimizar
+    litellm_params:
+      guardrail: presidio
+      mode: pre_call
+      presidio_language: es
+      output_parse_pii: true        # restaura los marcadores en la respuesta
+      # Solo la entrada: con «both» (valor por defecto) la respuesta ya restaurada
+      # se vuelve a enmascarar y el usuario recibe <PERSON> en lugar del dato.
+      presidio_filter_scope: input
+      pii_entities_config:
+        PERSON: MASK
+        LOCATION: MASK
+        ES_NIF: MASK
+        ES_NIE: MASK
+        ES_CIF: MASK
+        IBAN_CODE: MASK
+        CREDIT_CARD: MASK
+        EMAIL_ADDRESS: MASK
+        PHONE_NUMBER: MASK
+        IP_ADDRESS: MASK
+        REFERENCIA: MASK
+        SECRETO: BLOCK
+
+  # Política del modo corporativo: solo bloquear secretos.
+  # Las categorías especiales (salud, ideología…) no tienen detector en la fase 1.
+  - guardrail_name: bloquear-secretos
+    litellm_params:
+      guardrail: presidio
+      mode: pre_call
+      presidio_language: es
+      presidio_filter_scope: input
+      pii_entities_config:
+        SECRETO: BLOCK
+
+model_list:
+  # ---------------- local: modelos en Ollama, sin anonimización ----------------
+  - model_name: local/razonamiento
+    litellm_params: &local_principal
+      model: os.environ/OLLAMA_MODELO_PRINCIPAL   # p. ej. ollama_chat/qwen3:14b
+      api_base: http://ollama:11434
+  - model_name: local/implementacion
+    litellm_params: *local_principal
+  - model_name: local/revision
+    litellm_params: *local_principal
+  - model_name: local/ligero
+    litellm_params:
+      model: os.environ/OLLAMA_MODELO_LIGERO      # p. ej. ollama_chat/qwen3:4b
+      api_base: http://ollama:11434
+
+  # ------- simulado: el destino registra lo que recibe; una entrada por política -------
+  - model_name: simulado/sin-proteccion      # línea base: nada se filtra
+    litellm_params: &simulado
+      model: openai/simulado
+      api_base: http://simulador:8000/v1
+      api_key: no-se-usa
+  - model_name: simulado/publico             # política de los modos suscripcion y publico
+    litellm_params:
+      <<: *simulado
+      guardrails: [anonimizar]
+  - model_name: simulado/corporativo         # política del modo corporativo
+    litellm_params:
+      <<: *simulado
+      guardrails: [bloquear-secretos]
+
+  # ------------------------- fase 2 (plantilla) -------------------------
+  # corporativo: contrato de empresa (región UE, sin entrenamiento, retención mínima)
+  # - model_name: corporativo/razonamiento
+  #   litellm_params:
+  #     model: <proveedor>/<modelo>
+  #     api_key: os.environ/CORPORATIVO_API_KEY
+  #     guardrails: [bloquear-secretos]
+  #
+  # suscripcion: uso personal de pago, con plan (ChatGPT con chatgpt/) o con clave API de pago
+  # - model_name: suscripcion/implementacion
+  #   litellm_params:
+  #     model: chatgpt/<modelo-codex-de-tu-plan>
+  #     guardrails: [anonimizar]
+  #   model_info:
+  #     mode: responses
+  #
+  # publico: acceso gratuito (API con nivel gratuito)
+  # - model_name: publico/ligero
+  #   litellm_params:
+  #     model: <proveedor>/<modelo-gratuito>
+  #     api_key: os.environ/PUBLICO_API_KEY
+  #     guardrails: [anonimizar]
+  #     rpm: 10
+
+litellm_settings:
+  # No guardar el texto de las peticiones en los registros (control G3 de la ficha).
+  turn_off_message_logging: true
+  drop_params: true
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
