@@ -11,6 +11,7 @@
     // Comandos del proyecto: comprobaciones y estado
     { "action": "shell", "resource": "make comprobar*", "effect": "allow" },
     { "action": "shell", "resource": "make prueba*", "effect": "allow" },
+    { "action": "shell", "resource": "make prueba-local*", "effect": "allow" },
     { "action": "shell", "resource": "make estado*", "effect": "allow" },
     { "action": "shell", "resource": "docker compose * ps*", "effect": "allow" },
     { "action": "shell", "resource": "docker compose * logs*", "effect": "allow" },

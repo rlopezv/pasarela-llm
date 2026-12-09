@@ -2,7 +2,7 @@
 
 Pasarela local para acceder a modelos de IA según el **tipo de acceso** (local, corporativo, suscripción o público), con una política de datos para cada uno, y laboratorio para **medir** qué datos llegan realmente al proveedor.
 
-Se basa en [LiteLLM](https://github.com/BerriAI/litellm) como pasarela, [Presidio](https://github.com/microsoft/presidio) como detector de datos personales y [Ollama](https://ollama.com) para los modelos locales. Es la implementación de referencia de la pasarela que describen la [ficha de anonimización](https://github.com/rlopezv/guia-flujos-agentes/blob/main/docs/fichas/anonimizacion.md) y el [marco de desarrollo agéntico](https://github.com/rlopezv/guia-flujos-agentes/blob/main/docs/ejemplos/opencode/marco.md) de la *Guía de flujos de trabajo con agentes*.
+Se basa en [LiteLLM](https://github.com/BerriAI/litellm) como pasarela, [Presidio](https://github.com/microsoft/presidio) como detector de datos personales y [Ollama](https://ollama.com) o [vLLM](https://github.com/vllm-project/vllm) para los modelos locales. Es la implementación de referencia de la pasarela que describen la [ficha de anonimización](https://github.com/rlopezv/guia-flujos-agentes/blob/main/docs/fichas/anonimizacion.md) y el [marco de desarrollo agéntico](https://github.com/rlopezv/guia-flujos-agentes/blob/main/docs/ejemplos/opencode/marco.md) de la *Guía de flujos de trabajo con agentes*.
 
 > [!WARNING]
 > **Fase 1 (madurez 1).** Funcionan los modos **local** y **simulado**. Los modos corporativo, suscripción y público están definidos, pero son plantillas hasta la fase 2. Trabajo personal, elaborado a título personal y sin medios de ninguna organización. Usa solo datos sintéticos.
@@ -13,7 +13,7 @@ Cada modelo se pide como `<modo>/<rol>`, por ejemplo `local/razonamiento` o `pub
 
 | Modo | Qué es | Mecanismos | Política de datos | Límite de uso | Estado |
 |---|---|---|---|---|---|
-| **local** | Modelo bajo tu control | Ollama | Sin anonimización | — | Fase 1 |
+| **local** | Modelo bajo tu control | Ollama o vLLM (se elige en `.env`) | Sin anonimización | — | Fase 1 |
 | **corporativo** | Contrato de empresa (región UE, sin entrenamiento, retención mínima) | Clave API de la organización | Bloquear secretos (y categorías especiales, fase 2); registro sin texto en claro | Presupuesto en € | Fase 2 |
 | **suscripción** | Uso personal de pago | Clave API de pago, o plan (ChatGPT con `chatgpt/`; Claude desde Claude Code) | Seudonimizar y bloquear secretos | € con clave; peticiones o tokens con plan | Fase 2 |
 | **público** | Acceso gratuito | API con nivel gratuito | La más estricta: seudonimizar, bloquear y solo consultas abstraídas | Peticiones por minuto | Fase 2 |
@@ -27,7 +27,7 @@ Cada modelo se pide como `<modo>/<rol>`, por ejemplo `local/razonamiento` o `pub
 flowchart LR
   C[Clientes<br/>OpenCode · scripts · evaluación] -->|clave| L[LiteLLM]
   L -->|guardrail por modelo| P[Presidio<br/>analizador ES + anonimizador]
-  L --> O[Ollama<br/>modo local]
+  L --> O[Ollama o vLLM<br/>modo local]
   L --> S[Proveedor simulado<br/>registra lo recibido]
   L -.->|fase 2| E[APIs comerciales<br/>corporativo · suscripción · público]
   subgraph interna [red interna sin salida a internet]
@@ -37,7 +37,7 @@ flowchart LR
   end
 ```
 
-- **Red:** todo va en una red Docker sin salida a internet. Solo la pasarela (y Ollama, para descargar modelos) tiene una segunda red con salida. Es el control «salida solo por pasarela» de la ficha.
+- **Red:** todo va en una red Docker sin salida a internet. Solo la pasarela (y el motor local, para descargar modelos) tiene una segunda red con salida. Es el control «salida solo por pasarela» de la ficha.
 - **Puertos:** solo la pasarela se publica, y solo en `127.0.0.1`.
 - **Políticas como guardrails a nivel de modelo:** van con el alias y el cliente no puede quitarlas. Comprobado: una petición con `"guardrails": []` o `disable_global_guardrails` sigue seudonimizada. (Los guardrails por clave o por equipo son de la edición Enterprise de LiteLLM.)
 - **Registro sin texto en claro:** `turn_off_message_logging` activado.
@@ -46,19 +46,35 @@ flowchart LR
 
 - Docker Engine con Compose v2. Probado con Docker 29.
 - Para GPU: NVIDIA Container Toolkit. En WSL2, el controlador de NVIDIA de Windows y el toolkit dentro de la distribución.
+- Para vLLM: GPU NVIDIA obligatoria y controlador compatible con CUDA 13 (la imagen de vLLM 0.34 usa CUDA 13.0).
 - `make` y Python 3 (solo para regenerar el corpus o ejecutar comprobaciones rápidas).
-- Disco: unos 7 GB para las imágenes (LiteLLM ocupa 3 GB) más los modelos de Ollama (unos 12 GB con los del ejemplo).
+- Disco: unos 7 GB para las imágenes (LiteLLM ocupa 3 GB; vLLM, si se usa, bastante más) más los modelos locales (unos 12 GB con los de Ollama del ejemplo; unos 10 GB el modelo de vLLM del ejemplo).
 
 ## Uso
 
 ```bash
 cp .env.example .env
 # Edita .env: genera LITELLM_MASTER_KEY con  echo "sk-$(openssl rand -hex 24)"
-make arrancar          # GPU=0 para usar solo CPU
+make arrancar          # GPU=0 para usar solo CPU (solo con Ollama)
 make prueba            # evaluación de fugas; falla si no se cumple la política
+make prueba-local      # cada local/<rol> responde
 ```
 
-La primera vez, `make arrancar` construye el analizador en español y descarga los modelos de `MODELOS_OLLAMA`; tarda varios minutos. `make prueba` no necesita Ollama.
+La primera vez, `make arrancar` construye el analizador en español y descarga los modelos locales; tarda varios minutos. `make prueba` no necesita el motor local.
+
+### Motor local: Ollama o vLLM
+
+Se elige con `MOTOR_LOCAL` en `.env`, que tiene un bloque de ejemplo para cada uno. Los alias `local/<rol>` no cambian, así que los clientes no notan el cambio de motor.
+
+| | Ollama | vLLM |
+|---|---|---|
+| Modelos | Varios a la vez, se cargan bajo demanda | Uno por contenedor, sirve todos los roles |
+| VRAM | La que necesita cada modelo cargado | Reserva por adelantado `VLLM_MEMORIA_GPU` (90 % por defecto) |
+| Formato | GGUF de la biblioteca de Ollama | Pesos de Hugging Face (AWQ, GPTQ, FP8…) |
+| Peticiones simultáneas | Algunas en paralelo | Su punto fuerte: útil para el banco de pruebas y para evaluar con un modelo real |
+| Sin GPU | Funciona (lento) | No funciona |
+
+**GPU Blackwell de consumo (RTX 50xx, sm_120).** La comunidad informa de que en una RTX 5060 Ti de 16 GB, también en WSL2, funcionan los modelos AWQ con `--quantization awq_marlin` y la atención `--attention-backend TRITON_ATTN`; AWQ simple, GPTQ y bitsandbytes fallaban y FlashAttention no está soportado en sm_120. El ejemplo de `.env.example` usa esa combinación con `Qwen/Qwen2.5-14B-Instruct-AWQ`. Si falta memoria al arrancar, baja `VLLM_CONTEXTO`.
 
 Llamar a la pasarela:
 
@@ -98,11 +114,11 @@ Resultado de referencia de la fase 1: [`docs/resultados/2026-12-09-fase1.md`](do
 
 | Ruta | Qué es |
 |---|---|
-| `compose.yaml`, `compose.gpu.yaml` | Servicios, redes y reserva de GPU |
+| `compose.yaml`, `compose.gpu.yaml` | Servicios, redes, motores locales (profiles `ollama` y `vllm`) y reserva de GPU |
 | `litellm/config.yaml` | Modos, roles y políticas (guardrails) |
 | `presidio/analizador/` | Analizador en español: modelo de spaCy y reconocedores |
 | `simulador/` | Proveedor simulado compatible con OpenAI |
-| `evaluacion/` | Generador del corpus sintético, corpus y evaluación de fugas |
+| `evaluacion/` | Generador del corpus sintético, corpus, evaluación de fugas y prueba de humo del modo local |
 | `docs/especificacion.md` | Qué debe cumplir la pasarela |
 | `docs/resultados/` | Resultados de referencia |
 | `ROADMAP.md` | Fases y trabajo pendiente |

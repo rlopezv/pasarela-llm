@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.2.0 · 9 de diciembre de 2026
+
+- Motor local intercambiable: Ollama o vLLM 0.34.0, elegido con `MOTOR_LOCAL` en `.env` (profiles de Compose). Los alias `local/<rol>` no cambian.
+- Variables `LOCAL_MODELO_*` y `LOCAL_URL_*` en lugar de `OLLAMA_MODELO_*`.
+- Ejemplo de vLLM para GPU Blackwell de consumo (AWQ con `awq_marlin` y atención `TRITON_ATTN`).
+- Prueba de humo del modo local: `make prueba-local`.
+
 ## 0.1.0 · 9 de diciembre de 2026
 
 Primera versión (fase 1). Sustituye a `ollama-environment`.

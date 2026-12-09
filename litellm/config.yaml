@@ -47,19 +47,23 @@ guardrails:
         SECRETO: BLOCK
 
 model_list:
-  # ---------------- local: modelos en Ollama, sin anonimización ----------------
+  # ------------- local: modelos bajo tu control (Ollama o vLLM), sin anonimización -------------
+  # El motor se elige en .env: el modelo lleva el prefijo del proveedor de LiteLLM
+  # (ollama_chat/… o hosted_vllm/…) y la URL apunta al servicio correspondiente.
   - model_name: local/razonamiento
     litellm_params: &local_principal
-      model: os.environ/OLLAMA_MODELO_PRINCIPAL   # p. ej. ollama_chat/qwen3:14b
-      api_base: http://ollama:11434
+      model: os.environ/LOCAL_MODELO_PRINCIPAL
+      api_base: os.environ/LOCAL_URL_PRINCIPAL
+      api_key: no-se-usa
   - model_name: local/implementacion
     litellm_params: *local_principal
   - model_name: local/revision
     litellm_params: *local_principal
   - model_name: local/ligero
     litellm_params:
-      model: os.environ/OLLAMA_MODELO_LIGERO      # p. ej. ollama_chat/qwen3:4b
-      api_base: http://ollama:11434
+      model: os.environ/LOCAL_MODELO_LIGERO
+      api_base: os.environ/LOCAL_URL_LIGERO
+      api_key: no-se-usa
 
   # ------- simulado: el destino registra lo que recibe; una entrada por política -------
   - model_name: simulado/sin-proteccion      # línea base: nada se filtra

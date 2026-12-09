@@ -16,7 +16,8 @@ Una persona u organización accede a modelos de IA por vías distintas: modelos 
 
 - CA-1: Cada modelo se pide como `<modo>/<rol>`, con modo `local`, `corporativo`, `suscripcion`, `publico` o `simulado`, y rol `razonamiento`, `implementacion`, `revision` o `ligero`.
 - CA-2: La política de datos de un modo se aplica siempre que se pide un modelo de ese modo, aunque el cliente intente desactivarla en la petición.
-- CA-3: Cambiar el modelo que hay detrás de un `<modo>/<rol>` solo requiere tocar la configuración de la pasarela, no la de los clientes.
+- CA-3: Cambiar el modelo que hay detrás de un `<modo>/<rol>`, o el motor local (Ollama o vLLM), solo requiere tocar la configuración de la pasarela, no la de los clientes.
+- CA-3b: `make prueba-local` comprueba que cada `local/<rol>` responde, con cualquiera de los dos motores.
 
 **Políticas de datos**
 
@@ -28,7 +29,7 @@ Una persona u organización accede a modelos de IA por vías distintas: modelos 
 
 **Red**
 
-- CA-9: Solo la pasarela tiene salida a internet hacia proveedores; los demás servicios no la tienen (salvo Ollama para descargar modelos).
+- CA-9: Solo la pasarela tiene salida a internet hacia proveedores; los demás servicios no la tienen (salvo el motor local, para descargar modelos).
 - CA-10: Solo la pasarela se publica, y solo en `127.0.0.1`.
 
 **Laboratorio**

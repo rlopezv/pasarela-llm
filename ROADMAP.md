@@ -2,7 +2,7 @@
 
 | Revisado | Estado |
 |---|---|
-| 9 de diciembre de 2026 | Fase 1 hecha y probada sin GPU; falta probar el modo local con GPU en WSL |
+| 9 de diciembre de 2026 | Fase 1 hecha y probada sin GPU; falta probar el modo local con GPU en WSL, con Ollama y con vLLM |
 
 Este repositorio sustituye a `ollama-environment`, que se archivará cuando la fase 1 funcione en el equipo del autor. Sirve también de base para el banco de pruebas V1 de la [guía](https://github.com/rlopezv/guia-flujos-agentes) (modelos locales por rol).
 
@@ -13,7 +13,10 @@ Este repositorio sustituye a `ollama-environment`, que se archivará cuando la f
 - [x] Pasarela con modos `local` y `simulado`, políticas como guardrails a nivel de modelo.
 - [x] Corpus sintético con dígitos de control válidos y evaluación de fugas (`make prueba`).
 - [x] Red interna sin salida y puertos solo en `127.0.0.1`.
-- [ ] Probar `make arrancar` con GPU en WSL2 (RTX 5060 Ti, 16 GB) y el modo local con los modelos de `.env`.
+- [x] Motor local intercambiable: Ollama o vLLM (profiles), alias `local/<rol>` sin cambios. Cableado de vLLM probado contra el simulador.
+- [x] Prueba de humo del modo local (`make prueba-local`).
+- [ ] Probar `make arrancar` y `make prueba-local` con GPU en WSL2 (RTX 5060 Ti, 16 GB) con **Ollama**.
+- [ ] Lo mismo con **vLLM** (imagen 0.34.0, AWQ + `awq_marlin` + `TRITON_ATTN`). Anotar en el README la memoria, el contexto máximo y los tokens/s obtenidos.
 - [ ] Workflow de GitHub Actions con `make comprobar` y `make prueba GPU=0`.
 
 ## Fase 2 · Modos comerciales
@@ -39,4 +42,4 @@ Este repositorio sustituye a `ollama-environment`, que se archivará cuando la f
 
 - [ ] Ampliar el corpus: direcciones, fechas, referencias de expediente, texto sin datos con falsos positivos típicos.
 - [ ] Medir falsos positivos (texto alterado sin necesidad), no solo fugas.
-- [ ] Comparar detectores: Presidio con spaCy `md` y `lg`, y un LLM local como detector.
+- [ ] Comparar detectores: Presidio con spaCy `md` y `lg`, y un LLM local como detector (vLLM permite evaluar el corpus completo con un modelo real en tiempo razonable).

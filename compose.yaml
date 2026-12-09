@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Pasarela LLM · fase 1: modos local y simulado.
 #
+# Motor local: profile «ollama» o «vllm» (el Makefile lo elige con MOTOR=…).
 # Redes:
 #   interna  sin salida a internet (internal: true). Todos los servicios.
 #   salida   con salida a internet. Solo la pasarela (única vía hacia proveedores
-#            externos) y Ollama (para descargar modelos).
+#            externos) y el motor local (para descargar modelos).
 # Puertos: solo la pasarela se publica, y solo en 127.0.0.1.
 
 name: pasarela-llm
@@ -16,6 +17,7 @@ networks:
 
 volumes:
   ollama-modelos: {}
+  huggingface-cache: {}
 
 services:
   litellm:
@@ -27,8 +29,10 @@ services:
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?Define LITELLM_MASTER_KEY en .env}
       PRESIDIO_ANALYZER_API_BASE: http://presidio-analizador:3000
       PRESIDIO_ANONYMIZER_API_BASE: http://presidio-anonimizador:3000
-      OLLAMA_MODELO_PRINCIPAL: ${OLLAMA_MODELO_PRINCIPAL}
-      OLLAMA_MODELO_LIGERO: ${OLLAMA_MODELO_LIGERO}
+      LOCAL_MODELO_PRINCIPAL: ${LOCAL_MODELO_PRINCIPAL}
+      LOCAL_URL_PRINCIPAL: ${LOCAL_URL_PRINCIPAL}
+      LOCAL_MODELO_LIGERO: ${LOCAL_MODELO_LIGERO}
+      LOCAL_URL_LIGERO: ${LOCAL_URL_LIGERO}
     ports:
       - "127.0.0.1:${PASARELA_PUERTO:-4000}:4000"
     networks: [interna, salida]
@@ -73,7 +77,9 @@ services:
     networks: [interna]
     restart: unless-stopped
 
+  # ---------------- motor local: Ollama (profile «ollama») ----------------
   ollama:
+    profiles: [ollama]
     image: ollama/ollama:0.40.16
     volumes:
       - ollama-modelos:/root/.ollama
@@ -87,6 +93,7 @@ services:
 
   # Descarga los modelos de MODELOS_OLLAMA una vez y termina.
   ollama-descarga:
+    profiles: [ollama]
     image: ollama/ollama:0.40.16
     entrypoint: ["/bin/sh", "-c", "for m in $${MODELOS}; do echo \"Descargando $$m\"; ollama pull \"$$m\" || exit 1; done"]
     environment:
@@ -97,7 +104,35 @@ services:
       ollama: {condition: service_healthy}
     restart: "no"
 
-  # Evaluación de fugas: se ejecuta con «make prueba».
+  # ---------------- motor local: vLLM (profile «vllm») ----------------
+  # Sirve un único modelo con el nombre «principal». Reserva por adelantado la
+  # fracción de VRAM de VLLM_MEMORIA_GPU, así que no comparte GPU con Ollama.
+  # Requiere GPU NVIDIA (no funciona con GPU=0).
+  vllm:
+    profiles: [vllm]
+    image: vllm/vllm-openai:v0.34.0
+    command: >-
+      ${VLLM_MODELO:-Qwen/Qwen2.5-14B-Instruct-AWQ}
+      --served-model-name principal
+      --port 8000
+      --gpu-memory-utilization ${VLLM_MEMORIA_GPU:-0.90}
+      --max-model-len ${VLLM_CONTEXTO:-8192}
+      ${VLLM_OPCIONES:-}
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}
+    volumes:
+      - huggingface-cache:/root/.cache/huggingface
+    ipc: host
+    networks: [interna, salida]   # salida solo para descargar el modelo de Hugging Face
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+      start_period: 120s
+    restart: unless-stopped
+
+  # Evaluación de fugas («make prueba») y prueba del modo local («make prueba-local»).
   evaluacion:
     profiles: [evaluacion]
     image: pasarela-llm/simulador:0.1
