@@ -2,7 +2,7 @@
 
 | Revisado | Estado |
 |---|---|
-| 9 de diciembre de 2026 | Fase 1 hecha y probada sin GPU; falta probar el modo local con GPU en WSL, con Ollama y con vLLM |
+| 12 de diciembre de 2026 | Fase 1 probada en WSL2 con GPU y Ollama; pendiente vLLM en GPU |
 
 Este repositorio sustituye a `ollama-environment`, que se archivará cuando la fase 1 funcione en el equipo del autor. Sirve también de base para el banco de pruebas V1 de la [guía](https://github.com/rlopezv/guia-flujos-agentes) (modelos locales por rol).
 
@@ -15,9 +15,12 @@ Este repositorio sustituye a `ollama-environment`, que se archivará cuando la f
 - [x] Red interna sin salida y puertos solo en `127.0.0.1`.
 - [x] Motor local intercambiable: Ollama o vLLM (profiles), alias `local/<rol>` sin cambios. Cableado de vLLM probado contra el simulador.
 - [x] Prueba de humo del modo local (`make prueba-local`).
-- [ ] Probar `make arrancar` y `make prueba-local` con GPU en WSL2 (RTX 5060 Ti, 16 GB) con **Ollama**.
+- [x] Probar el arranque con GPU y `make prueba-local` en WSL2 (RTX 5060 Ti, 16 GB) con **Ollama**; los cuatro alias `local/<rol>` responden.
 - [ ] Lo mismo con **vLLM** (imagen 0.34.0, AWQ + `awq_marlin` + `TRITON_ATTN`). Anotar en el README la memoria, el contexto máximo y los tokens/s obtenidos.
-- [ ] Workflow de GitHub Actions con `make comprobar` y `make prueba-anonimizacion GPU=0`.
+
+## Integración continua (opcional)
+
+- [x] Workflow [Comprobar](.github/workflows/comprobar.yml) para `make comprobar` y `make prueba-anonimizacion GPU=0`. No valida motores locales ni es requisito para la madurez de la fase.
 
 ## Fase 2 · Modos comerciales
 

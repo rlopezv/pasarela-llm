@@ -29,6 +29,7 @@ prueba-anonimizacion: .env ## Evalúa las políticas de privacidad contra el pro
 
 prueba-local: .env ## Prueba de humo del modo local: cada local/<rol> responde
 	$(COMPOSE) up -d --build --wait
+	$(COMPOSE) --profile privacidad build simulador
 	$(COMPOSE) run --rm --entrypoint python evaluacion humo_local.py
 
 corpus:           ## Regenera el corpus sintético

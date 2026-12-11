@@ -2,10 +2,10 @@
 
 Laboratorio extensible para desplegar y evaluar pasarelas de modelos LLM. La anonimización y el control de fugas son el primer caso de uso; la estructura permite añadir más adelante evaluaciones de calidad, rendimiento e integración en otros flujos.
 
-Se basa en [LiteLLM](https://github.com/BerriAI/litellm) como pasarela, [Presidio](https://github.com/microsoft/presidio) como detector de datos personales y [Ollama](https://ollama.com) o [vLLM](https://github.com/vllm-project/vllm) para los modelos locales. Es la implementación de referencia de la pasarela que describen la [ficha de anonimización](https://github.com/rlopezv/guia-flujos-agentes/blob/main/docs/fichas/anonimizacion.md) y el [marco de desarrollo agéntico](https://github.com/rlopezv/guia-flujos-agentes/blob/main/docs/ejemplos/opencode/marco.md) de la *Guía de flujos de trabajo con agentes*.
+Se basa en [LiteLLM](https://github.com/BerriAI/litellm) como pasarela, [Presidio](https://github.com/microsoft/presidio) como detector de datos personales y [Ollama](https://ollama.com) o [vLLM](https://github.com/vllm-project/vllm) para los modelos locales.
 
 > [!WARNING]
-> **Estado inicial (madurez 1).** Docker Compose es el único despliegue implementado. Funcionan los modos **local** y **simulado**; corporativo, suscripción y público son plantillas. MicroK8s y otros escenarios de evaluación están previstos, no implementados. Trabajo personal, elaborado a título personal y sin medios de ninguna organización. Usa solo datos sintéticos.
+> **Estado actual (madurez 1).** Docker Compose es el único despliegue implementado. Funcionan los modos **local** y **simulado**; Ollama se ha probado en CPU y con GPU en WSL2. La validación de vLLM con GPU sigue pendiente. Corporativo, suscripción y público son plantillas; MicroK8s y otros escenarios de evaluación están previstos, no implementados. Trabajo personal, elaborado a título personal y sin medios de ninguna organización. Usa solo datos sintéticos.
 
 ## Acceso a modelos
 

@@ -6,9 +6,11 @@ integración WSL** (recomendada para esta guía) o Docker Engine instalado dentr
 de WSL2. Elige una; no ejecutes dos daemons Docker a la vez desde la misma
 distro.
 
-El estado de referencia del repositorio es Linux con Docker 29 y sin GPU.
-La GPU en WSL2, tanto con Ollama como con vLLM, sigue pendiente de validación
-en [`ROADMAP.md`](../../../ROADMAP.md).
+El estado de referencia general del repositorio es Linux con Docker 29 y sin
+GPU. En WSL2 con Docker Desktop se ha validado el arranque con GPU y la prueba
+de humo de los cuatro alias locales (`local/<rol>`) usando Ollama en una RTX
+5060 Ti de 16 GB. La validación con vLLM sigue pendiente; véase
+[`ROADMAP.md`](../../../ROADMAP.md).
 
 ## 1. Comprobar y preparar WSL2
 

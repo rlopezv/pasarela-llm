@@ -34,7 +34,6 @@
     { "action": "tool.use", "resource": "read:*.env", "effect": "deny" },
     { "action": "tool.use", "resource": "read:*.env.*", "effect": "deny" },
     { "action": "tool.use", "resource": "read:*auth.json", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:git push --force*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:git push -f*", "effect": "deny" }
+    { "action": "tool.use", "resource": "shell:git *push*", "effect": "deny" }
   ]
 }

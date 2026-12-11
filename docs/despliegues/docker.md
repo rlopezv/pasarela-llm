@@ -115,4 +115,5 @@ usa AWQ con `awq_marlin` y `TRITON_ATTN`. Si falta memoria, reduce
 - `make comprobar`: sintaxis y configuración de Compose, sin levantar servicios;
   muestra `Comprobaciones superadas.` si termina correctamente.
 - `make prueba-anonimizacion GPU=0`: evaluación del escenario de privacidad sin GPU.
-- `make prueba-local`: prueba de humo que requiere el motor local arrancado.
+- `make prueba-local`: prueba de humo que requiere el motor local arrancado;
+  construye también la imagen local del simulador usada para ejecutar la prueba.

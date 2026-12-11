@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: EUPL-1.2
+name: Comprobar
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar configuración sintética
+        run: |
+          cat > .env <<'EOF'
+          LITELLM_MASTER_KEY=sk-ci-synthetic-only
+          MOTOR_LOCAL=ollama
+          MODELOS_OLLAMA=
+          LOCAL_MODELO_PRINCIPAL=ollama_chat/qwen2.5:0.5b
+          LOCAL_MODELO_LIGERO=ollama_chat/qwen2.5:0.5b
+          LOCAL_URL_PRINCIPAL=http://ollama:11434
+          LOCAL_URL_LIGERO=http://ollama:11434
+          VLLM_MODELO=Qwen/Qwen2.5-14B-Instruct-AWQ
+          VLLM_OPCIONES=--quantization awq_marlin --attention-backend TRITON_ATTN
+          VLLM_MEMORIA_GPU=0.90
+          VLLM_CONTEXTO=8192
+          HF_TOKEN=
+          EOF
+
+      - name: Comprobaciones rápidas
+        run: make comprobar
+
+      - name: Evaluación de anonimización sin GPU
+        run: make prueba-anonimizacion GPU=0
