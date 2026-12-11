@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: EUPL-1.2
-# Pasarela LLM · fase 1: modos local y simulado.
+# Plataforma LLM. Los servicios del escenario de privacidad usan el perfil
+# «privacidad» y no se arrancan al levantar solo la pasarela y el motor local.
 #
 # Motor local: profile «ollama» o «vllm» (el Makefile lo elige con MOTOR=…).
 # Redes:
@@ -24,7 +25,7 @@ services:
     image: ghcr.io/berriai/litellm:v1.111.0
     command: ["--config", "/app/config.yaml", "--port", "4000"]
     volumes:
-      - ./litellm/config.yaml:/app/config.yaml:ro
+      - ./plataforma/pasarela/config.yaml:/app/config.yaml:ro
     environment:
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?Define LITELLM_MASTER_KEY en .env}
       PRESIDIO_ANALYZER_API_BASE: http://presidio-analizador:3000
@@ -36,10 +37,6 @@ services:
     ports:
       - "127.0.0.1:${PASARELA_PUERTO:-4000}:4000"
     networks: [interna, salida]
-    depends_on:
-      presidio-analizador: {condition: service_healthy}
-      presidio-anonimizador: {condition: service_healthy}
-      simulador: {condition: service_healthy}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:4000/health/liveliness')"]
       interval: 10s
@@ -49,7 +46,8 @@ services:
     restart: unless-stopped
 
   presidio-analizador:
-    build: ./presidio/analizador
+    profiles: [privacidad]
+    build: ./plataforma/deteccion/presidio
     image: pasarela-llm/presidio-analizador:2.2.362-es
     networks: [interna]
     healthcheck:
@@ -61,6 +59,7 @@ services:
     restart: unless-stopped
 
   presidio-anonimizador:
+    profiles: [privacidad]
     image: mcr.microsoft.com/presidio-anonymizer:2.2.362
     networks: [interna]
     healthcheck:
@@ -72,7 +71,8 @@ services:
     restart: unless-stopped
 
   simulador:
-    build: ./simulador
+    profiles: [privacidad]
+    build: ./plataforma/simuladores/proveedor
     image: pasarela-llm/simulador:0.1
     networks: [interna]
     restart: unless-stopped
@@ -132,14 +132,14 @@ services:
       start_period: 120s
     restart: unless-stopped
 
-  # Evaluación de fugas («make prueba») y prueba del modo local («make prueba-local»).
+  # Evaluación de privacidad («make prueba-anonimizacion») y prueba local.
   evaluacion:
-    profiles: [evaluacion]
+    profiles: [privacidad]
     image: pasarela-llm/simulador:0.1
     working_dir: /evaluacion
     entrypoint: ["python", "evaluar.py"]
     volumes:
-      - ./evaluacion:/evaluacion:ro
+      - ./plataforma/escenarios/privacidad/evaluacion:/evaluacion:ro
     environment:
       PASARELA_URL: http://litellm:4000
       PASARELA_CLAVE: ${LITELLM_MASTER_KEY}

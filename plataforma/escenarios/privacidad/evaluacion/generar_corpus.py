@@ -6,7 +6,7 @@ Todos los datos son inventados. Los identificadores (DNI, NIE, CIF, IBAN, tarjet
 tienen dígito de control válido para que los detectores que validan los reconozcan,
 pero no corresponden a personas reales salvo por coincidencia.
 
-Uso: python evaluacion/generar_corpus.py [--casos N] [--semilla S] > evaluacion/corpus.jsonl
+Uso: python generar_corpus.py [--casos N] [--semilla S] > corpus.jsonl
 Cada línea: {"id", "plantilla", "texto", "datos": [{"categoria", "valor"}]}
 """
 import argparse

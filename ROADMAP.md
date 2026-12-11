@@ -11,13 +11,13 @@ Este repositorio sustituye a `ollama-environment`, que se archivará cuando la f
 - [x] Analizador de Presidio en español (spaCy `es_core_news_md`, NIF/NIE/CIF/IBAN/tarjeta/teléfono/secretos).
 - [x] Proveedor simulado que registra lo recibido.
 - [x] Pasarela con modos `local` y `simulado`, políticas como guardrails a nivel de modelo.
-- [x] Corpus sintético con dígitos de control válidos y evaluación de fugas (`make prueba`).
+- [x] Corpus sintético con dígitos de control válidos y evaluación de fugas (`make prueba-anonimizacion`).
 - [x] Red interna sin salida y puertos solo en `127.0.0.1`.
 - [x] Motor local intercambiable: Ollama o vLLM (profiles), alias `local/<rol>` sin cambios. Cableado de vLLM probado contra el simulador.
 - [x] Prueba de humo del modo local (`make prueba-local`).
 - [ ] Probar `make arrancar` y `make prueba-local` con GPU en WSL2 (RTX 5060 Ti, 16 GB) con **Ollama**.
 - [ ] Lo mismo con **vLLM** (imagen 0.34.0, AWQ + `awq_marlin` + `TRITON_ATTN`). Anotar en el README la memoria, el contexto máximo y los tokens/s obtenidos.
-- [ ] Workflow de GitHub Actions con `make comprobar` y `make prueba GPU=0`.
+- [ ] Workflow de GitHub Actions con `make comprobar` y `make prueba-anonimizacion GPU=0`.
 
 ## Fase 2 · Modos comerciales
 
@@ -37,6 +37,16 @@ Este repositorio sustituye a `ollama-environment`, que se archivará cuando la f
 ## Fase 4 · Observabilidad
 
 - [ ] Prometheus y Grafana con un panel provisionado: peticiones, latencia, tokens, bloqueos por modo y uso de GPU.
+
+## Despliegues
+
+- [ ] Añadir despliegue en MicroK8s bajo `despliegue/microk8s/`, manteniendo la configuración de plataforma y los escenarios independientes del entorno.
+
+## Nuevos escenarios de laboratorio
+
+- [ ] Evaluar la calidad de las respuestas con corpus y criterios específicos, independientes del escenario de privacidad.
+- [ ] Probar integraciones de la pasarela en clientes y otros flujos de trabajo.
+- [ ] Añadir mediciones de rendimiento y resiliencia reutilizando la infraestructura común.
 
 ## Mejoras de detección (continuas)
 
