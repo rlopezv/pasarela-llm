@@ -19,8 +19,25 @@ networks:
 volumes:
   ollama-modelos: {}
   huggingface-cache: {}
+  litellm-postgres: {}
 
 services:
+  postgres:
+    image: postgres:17.6-alpine3.22
+    environment:
+      POSTGRES_DB: litellm
+      POSTGRES_USER: litellm
+      POSTGRES_PASSWORD: ${LITELLM_DB_PASSWORD:?Define LITELLM_DB_PASSWORD en .env}
+    volumes:
+      - litellm-postgres:/var/lib/postgresql/data
+    networks: [interna]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U litellm -d litellm"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
   litellm:
     image: ghcr.io/berriai/litellm:v1.111.0
     command: ["--config", "/app/config.yaml", "--port", "4000"]
@@ -28,6 +45,7 @@ services:
       - ./plataforma/pasarela/config.yaml:/app/config.yaml:ro
     environment:
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?Define LITELLM_MASTER_KEY en .env}
+      DATABASE_URL: postgresql://litellm:${LITELLM_DB_PASSWORD:?Define LITELLM_DB_PASSWORD en .env}@postgres:5432/litellm
       PRESIDIO_ANALYZER_API_BASE: http://presidio-analizador:3000
       PRESIDIO_ANONYMIZER_API_BASE: http://presidio-anonimizador:3000
       LOCAL_MODELO_PRINCIPAL: ${LOCAL_MODELO_PRINCIPAL}
@@ -37,6 +55,8 @@ services:
     ports:
       - "127.0.0.1:${PASARELA_PUERTO:-4000}:4000"
     networks: [interna, salida]
+    depends_on:
+      postgres: {condition: service_healthy}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:4000/health/liveliness')"]
       interval: 10s

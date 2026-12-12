@@ -38,14 +38,17 @@ Crea tu fichero local de configuración si aún no existe. No sobrescribas un
 cp --update=none .env.example .env
 ```
 
-Edita `.env` y define `LITELLM_MASTER_KEY`. Es una clave local de acceso a la
-pasarela: no la compartas ni la añadas a Git. El fichero `.env` está excluido
-del repositorio. Puedes generar la parte aleatoria con `openssl rand -hex 24`
+Edita `.env` y define `LITELLM_MASTER_KEY` y `LITELLM_DB_PASSWORD`. La clave
+maestra da acceso a la pasarela: no la compartas ni la añadas a Git. Para la
+contraseña de Postgres, sustituye el valor de ejemplo por el resultado de
+`openssl rand -hex 32`; se usa hexadecimal para que pueda incluirse con
+seguridad en la URL de conexión. El fichero `.env` está excluido del repositorio.
+Puedes generar la parte aleatoria de la clave maestra con `openssl rand -hex 24`
 y usarla después del prefijo `sk-`.
 
 Docker Compose lee `.env` automáticamente porque los comandos indican
-`--project-directory .`. La pasarela usa de ahí la clave maestra, el puerto y
-la configuración del motor/modelos. Para seguir el recorrido inicial en CPU
+`--project-directory .`. La pasarela usa de ahí las claves, el puerto y la
+configuración del motor/modelos. Para seguir el recorrido inicial en CPU
 con Ollama, edita las variables existentes con estos valores:
 
 ```text
@@ -77,8 +80,8 @@ make comprobar
 
 ## 3. Arranca la plataforma base
 
-Arranca el motor seleccionado en `.env` junto con LiteLLM. Para el ejemplo
-Ollama en CPU configurado en el paso anterior:
+Arranca Postgres y el motor seleccionado en `.env` junto con LiteLLM. Para el
+ejemplo Ollama en CPU configurado en el paso anterior:
 
 ```bash
 make arrancar GPU=0
@@ -106,7 +109,7 @@ docker compose --project-directory . -f despliegue/docker/compose.yaml \
 ```
 
 El arranque base no inicia Presidio, el proveedor simulado ni el evaluador del
-escenario de privacidad.
+escenario de privacidad. La UI de LiteLLM está en `http://127.0.0.1:4000/ui`.
 
 ## 4. Envía una petición de prueba
 

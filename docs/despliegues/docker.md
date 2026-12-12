@@ -19,20 +19,50 @@ Para comprobar la instalación según el sistema anfitrión, consulta
 
 ```bash
 cp --update=none .env.example .env
-# Edita .env y define LITELLM_MASTER_KEY y los modelos del motor elegido.
+openssl rand -hex 32
+```
+
+Edita `.env`: define `LITELLM_MASTER_KEY` y los modelos del motor elegido, y
+sustituye el valor de ejemplo de `LITELLM_DB_PASSWORD` por el resultado de
+`openssl rand -hex 32`.
+
+Para este despliegue local de una sola persona, `.env` es el mecanismo local
+para las credenciales y no se versiona. No desplegamos Vault ni Infisical en
+esta fase; su evaluación queda para la fase de endurecimiento. Si el entorno
+pasa a ser compartido o automatizado, adelantaremos esa evaluación. Antes de
+elegir un gestor, probaremos el arranque y la rotación con la versión fijada de
+LiteLLM.
+
+```bash
 docker compose --project-directory . \
   -f despliegue/docker/compose.yaml \
   --profile ollama up -d --build
 ```
 
-Este comando arranca la pasarela y Ollama, sin iniciar los servicios del
-escenario de privacidad. Para arrancar solo con CPU, no añadas el fichero de
-GPU (como en el ejemplo). Para GPU, añade
+Este comando arranca Postgres, la pasarela y Ollama, sin iniciar los servicios
+del escenario de privacidad. Para arrancar solo con CPU, no añadas el fichero
+de GPU (como en el ejemplo). Para GPU, añade
 `-f despliegue/docker/compose.gpu.yaml`. Para vLLM, sustituye el perfil
 `ollama` por `vllm`.
 
 La pasarela se publica solo en `127.0.0.1`. Los detalles de red y componentes
 están en [Arquitectura](../arquitectura.md#despliegue-actual-docker-compose).
+Postgres permanece en la red interna, guarda sus datos en un volumen y no
+publica ningún puerto. LiteLLM lo utiliza para persistir su estado y los datos
+de claves virtuales, presupuestos y gasto.
+
+La interfaz de administración de LiteLLM está disponible en
+[`http://127.0.0.1:4000/ui`](http://127.0.0.1:4000/ui) y se autentica con la
+clave maestra configurada para la pasarela. Cambia el puerto en la URL si
+configuras `PASARELA_PUERTO`.
+
+La integración se validó en un proyecto Compose aislado con la imagen fijada:
+`/ui` respondió correctamente; se creó una clave virtual con presupuesto y una
+petición sintética al simulador produjo un registro de gasto. La clave y el
+registro siguieron presentes tras reiniciar Postgres; se eliminaron la clave
+sintética y el volumen de prueba al terminar. También pasó
+`make prueba-anonimizacion GPU=0` en un proyecto aislado, con Presidio y LiteLLM
+saludables antes de ejecutar la evaluación.
 
 Los comandos equivalentes de `make` son opcionales:
 
@@ -98,13 +128,9 @@ quieres conservar la caché descargada.
 ## Elegir motor local
 
 Se selecciona en `.env` con `MOTOR_LOCAL`; los alias `local/<rol>` permanecen
-iguales para los clientes.
-
-| | Ollama | vLLM |
-|---|---|---|
-| Modelos | Varios, cargados bajo demanda | Un modelo por contenedor |
-| VRAM | Según los modelos cargados | Reserva anticipada configurable |
-| Sin GPU | Funciona, aunque más lento | No funciona |
+iguales para los clientes. La [nota de selección del motor local](seleccion-motor-local.md)
+explica la decisión predeterminada, las diferencias relevantes en esta
+configuración y los límites de las mediciones.
 
 Para GPU Blackwell de consumo (RTX 50xx, `sm_120`), el ejemplo de `.env.example`
 usa AWQ con `awq_marlin` y `TRITON_ATTN`. Si falta memoria, reduce

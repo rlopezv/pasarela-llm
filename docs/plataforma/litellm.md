@@ -50,13 +50,13 @@ de una consulta a un servicio externo.
 | Línea | Qué investigar o medir | Estado en este repositorio |
 |---|---|---|
 | Enrutamiento entre modelos/proveedores | Selección, fallbacks, reintentos y comportamiento ante errores | No evaluado de forma general |
-| Gobernanza | Claves virtuales, equipos, permisos, límites y presupuestos; persistencia y dependencias operativas | No implementado como escenario |
+| Gobernanza | Claves virtuales, equipos, permisos, límites y presupuestos; persistencia y dependencias operativas | Postgres y UI para estado, claves, presupuestos y gasto integrados; gobernanza avanzada no evaluada como escenario |
 | Observabilidad | Latencia, tokens, costes, errores y política de retención de trazas | La configuración actual desactiva el registro del texto; no hay escenario de observabilidad |
 | Herramientas y MCP | Autorización, ciclo de vida de llamadas, streaming, errores y qué se reenvía a cada servidor | No evaluado |
 | RAG | Recuperación, ranking, construcción de contexto y calidad de respuesta de extremo a extremo | No implementado; requeriría componentes y un escenario propios |
 | Integración en flujos | Clientes, agentes y workflows que usan el endpoint del proxy | Parcial / pendiente en `ROADMAP.md` |
 
-Antes de implementar gobernanza, verificar además qué funciones están
+Antes de ampliar la gobernanza, verificar además qué funciones están
 disponibles en la edición comunitaria y cuáles requieren LiteLLM Enterprise.
 Por ejemplo, la documentación distingue controles por clave/equipo de los
 guardrails disponibles en la edición comunitaria.

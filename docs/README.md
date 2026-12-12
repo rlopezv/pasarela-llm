@@ -26,6 +26,8 @@ no el límite funcional de la plataforma.
 
 - [Docker Compose](despliegues/docker.md): único despliegue implementado,
   comandos y motores locales.
+- [Selección del motor local](despliegues/seleccion-motor-local.md): decisión
+  entre Ollama y vLLM, comparación para este despliegue y límites de las pruebas.
 - [Preparación de entornos](despliegues/entornos/README.md): requisitos comunes
   y matriz de runtimes.
 - [WSL2](despliegues/entornos/wsl2.md): instalación, configuración y

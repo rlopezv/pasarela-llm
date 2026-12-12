@@ -2,7 +2,7 @@
 
 | Estado | Responsable | Revisada por | Fecha |
 |---|---|---|---|
-| borrador | Ramón López Viana | — | 11 de diciembre de 2026 |
+| borrador | Ramón López Viana | — | 12 de diciembre de 2026 |
 
 Sigue la [plantilla de especificación](https://github.com/rlopezv/guia-flujos-agentes/blob/main/docs/plantillas/especificacion.md) de la guía.
 
@@ -41,6 +41,14 @@ requieren criterios propios antes de implementarse.
   el proveedor simulado o el evaluador. La guía permite comprobar el recorrido
   completo descargando un modelo pequeño fijado por etiqueta y enviando una
   petición a `local/ligero`.
+
+**Decisión vigente del despliegue local:** Ollama es el motor predeterminado
+para desarrollo y uso interactivo; vLLM sigue siendo una alternativa
+intercambiable y validada. Esta preferencia responde al uso previsto, no a una
+comparación concluyente de rendimiento o consumo. La
+[justificación y sus límites](despliegues/seleccion-motor-local.md) detallan la
+decisión y las pruebas disponibles.
+
 - CA-8: Los registros de la pasarela no guardan el texto de las peticiones ni
   de las respuestas.
 - CA-9: Solo la pasarela tiene salida a internet hacia proveedores; los demás
@@ -49,6 +57,10 @@ requieren criterios propios antes de implementarse.
 - CA-14: La documentación separa requisitos comunes de instrucciones por
   runtime y distingue los entornos probados de los pendientes. No se afirma
   compatibilidad de GPU, CPU o volúmenes sin validarla.
+- CA-15: LiteLLM persiste en Postgres el estado necesario para claves virtuales,
+  presupuestos y gasto. Postgres usa una imagen Alpine fijada, volumen
+  persistente y red interna; no publica puertos. La UI de LiteLLM se accede por
+  la pasarela local existente y requiere autenticación.
 
 ### Escenario: privacidad y anonimización
 

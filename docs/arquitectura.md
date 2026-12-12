@@ -40,10 +40,13 @@ flowchart TB
     PA[Presidio Analyzer]
     PZ[Presidio Anonymizer]
     SIM[Proveedor simulado]
+    DB[Postgres<br/>estado y gasto de LiteLLM]
   end
 
   LOCAL[Ollama o vLLM]
   TEST[Evaluador<br/>perfil privacidad]
+  DB --> VOL[(Volumen persistente)]
+  GW -->|claves · presupuestos · gasto| DB
   GW --> PA
   GW --> PZ
   GW --> SIM
@@ -55,11 +58,12 @@ flowchart TB
   LOCAL -. descarga de modelos .-> Modelos[Ollama / Hugging Face]
 ```
 
-El puerto publicado está ligado a `127.0.0.1`. La red interna no tiene salida;
-la pasarela y el motor local también se conectan a una segunda red con salida.
-Los proveedores comerciales aún no están configurados. Presidio, el proveedor
-simulado y el evaluador pertenecen al perfil opcional `privacidad`; el arranque
-normal de la pasarela no los inicia.
+El único puerto publicado está ligado a `127.0.0.1`; Postgres no publica ninguno
+y solo se conecta a la red interna. Su volumen conserva el estado de LiteLLM.
+La red interna no tiene salida; la pasarela y el motor local también se conectan
+a una segunda red con salida. Los proveedores comerciales aún no están
+configurados. Presidio, el proveedor simulado y el evaluador pertenecen al
+perfil opcional `privacidad`; el arranque normal de la pasarela no los inicia.
 
 ## Despliegue objetivo: MicroK8s
 
