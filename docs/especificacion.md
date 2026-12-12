@@ -15,8 +15,9 @@ no se presuponen para futuros escenarios.
 
 Docker Compose es el despliegue actual. Las instrucciones para preparar el
 entorno están organizadas por runtime en
-[`docs/despliegues/entornos/`](despliegues/entornos/README.md). La GPU en WSL2
-con Ollama o vLLM sigue pendiente de validación.
+[`docs/despliegues/entornos/`](despliegues/entornos/README.md). Ollama y vLLM
+se han validado con GPU en WSL2 en una RTX 5060 Ti de 16 GB; no se infiere
+compatibilidad con otras GPU o entornos.
 
 La [investigación de LiteLLM](plataforma/litellm.md) y la lista de
 [alternativas](plataforma/alternativas.md) son material de contexto, no

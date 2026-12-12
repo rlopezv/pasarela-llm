@@ -5,7 +5,7 @@ Laboratorio extensible para desplegar y evaluar pasarelas de modelos LLM. La ano
 Se basa en [LiteLLM](https://github.com/BerriAI/litellm) como pasarela, [Presidio](https://github.com/microsoft/presidio) como detector de datos personales y [Ollama](https://ollama.com) o [vLLM](https://github.com/vllm-project/vllm) para los modelos locales.
 
 > [!WARNING]
-> **Estado actual (madurez 1).** Docker Compose es el único despliegue implementado. Funcionan los modos **local** y **simulado**; Ollama se ha probado en CPU y con GPU en WSL2. La validación de vLLM con GPU sigue pendiente. Corporativo, suscripción y público son plantillas; MicroK8s y otros escenarios de evaluación están previstos, no implementados. Trabajo personal, elaborado a título personal y sin medios de ninguna organización. Usa solo datos sintéticos.
+> **Estado actual (madurez 1).** Docker Compose es el único despliegue implementado. Funcionan los modos **local** y **simulado**; Ollama y vLLM se han probado con GPU en WSL2. Corporativo, suscripción y público son plantillas; MicroK8s y otros escenarios de evaluación están previstos, no implementados. Trabajo personal, elaborado a título personal y sin medios de ninguna organización. Usa solo datos sintéticos.
 
 ## Acceso a modelos
 
@@ -84,6 +84,21 @@ Se elige con `MOTOR_LOCAL` en `.env`, que tiene un bloque de ejemplo para cada u
 | Sin GPU | Funciona (lento) | No funciona |
 
 **GPU Blackwell de consumo (RTX 50xx, sm_120).** La comunidad informa de que en una RTX 5060 Ti de 16 GB, también en WSL2, funcionan los modelos AWQ con `--quantization awq_marlin` y la atención `--attention-backend TRITON_ATTN`; AWQ simple, GPTQ y bitsandbytes fallaban y FlashAttention no está soportado en sm_120. El ejemplo de `.env.example` usa esa combinación con `Qwen/Qwen2.5-14B-Instruct-AWQ`. Si falta memoria al arrancar, baja `VLLM_CONTEXTO`.
+
+### Resultado medido de vLLM en WSL2
+
+Validado el 12 de diciembre de 2026 con vLLM 0.34.0, AWQ Marlin y
+`TRITON_ATTN` en una RTX 5060 Ti de 16 GB. Con contexto configurado de 8192
+tokens, el benchmark sintético obtuvo **42,38 tokens/s generados** (pico:
+48,00 tokens/s). La memoria observada tras cargar el modelo, en reposo, fue
+13.181 MiB; no es una medida de pico bajo carga. Incluye más detalles y
+condiciones de la prueba el [resultado de referencia de vLLM](docs/resultados/2026-12-12-vllm-wsl2.md).
+
+En la misma GPU, Ollama con `qwen2.5:0.5b` y contexto 4096 obtuvo **386,76
+tokens/s** en una prueba sintética. Es un modelo mucho menor que el de 14B usado
+en vLLM, por lo que las cifras no son una comparación directa. La lectura
+completa de GPU en reposo fue 1.343 MiB; WSL no atribuyó esa memoria al proceso
+de Ollama. Véanse las [condiciones y salvedades de Ollama](docs/resultados/2026-12-12-ollama-wsl2.md).
 
 Llamar a la pasarela:
 

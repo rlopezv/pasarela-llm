@@ -2,7 +2,7 @@
 
 | Revisado | Estado |
 |---|---|
-| 12 de diciembre de 2026 | Fase 1 probada en WSL2 con GPU y Ollama; pendiente vLLM en GPU |
+| 12 de diciembre de 2026 | Fase 1 probada en WSL2 con GPU: Ollama y vLLM |
 
 Este repositorio sustituye a `ollama-environment`, que se archivará cuando la fase 1 funcione en el equipo del autor. Sirve también de base para el banco de pruebas V1 de la [guía](https://github.com/rlopezv/guia-flujos-agentes) (modelos locales por rol).
 
@@ -16,7 +16,7 @@ Este repositorio sustituye a `ollama-environment`, que se archivará cuando la f
 - [x] Motor local intercambiable: Ollama o vLLM (profiles), alias `local/<rol>` sin cambios. Cableado de vLLM probado contra el simulador.
 - [x] Prueba de humo del modo local (`make prueba-local`).
 - [x] Probar el arranque con GPU y `make prueba-local` en WSL2 (RTX 5060 Ti, 16 GB) con **Ollama**; los cuatro alias `local/<rol>` responden.
-- [ ] Lo mismo con **vLLM** (imagen 0.34.0, AWQ + `awq_marlin` + `TRITON_ATTN`). Anotar en el README la memoria, el contexto máximo y los tokens/s obtenidos.
+- [x] Lo mismo con **vLLM** (imagen 0.34.0, AWQ + `awq_marlin` + `TRITON_ATTN`): los cuatro alias `local/<rol>` responden en WSL2 con RTX 5060 Ti de 16 GB. Medidas y condiciones anotadas en el [README](README.md#resultado-medido-de-vllm-en-wsl2) y el [resultado de referencia](docs/resultados/2026-12-12-vllm-wsl2.md).
 
 ## Integración continua (opcional)
 

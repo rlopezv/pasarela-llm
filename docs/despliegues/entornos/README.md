@@ -10,7 +10,7 @@ la configuración de los escenarios.
 | Entorno | Estado | Guía |
 |---|---|---|
 | Linux con Docker Engine | Probado en Linux con Docker 29, sin GPU | [Requisitos comunes](#requisitos-comunes) y [Docker Compose](../docker.md) |
-| Windows con WSL2 y Docker Desktop | GPU validada con Ollama; vLLM pendiente | [WSL2](wsl2.md) |
+| Windows con WSL2 y Docker Desktop | GPU validada con Ollama y vLLM en RTX 5060 Ti de 16 GB | [WSL2](wsl2.md) |
 | Windows con Docker Engine dentro de WSL2 | Alternativa; no es la ruta principal probada | [WSL2](wsl2.md#alternativa-docker-engine-dentro-de-wsl2) |
 | MicroK8s | Despliegue no implementado | [Guía de MicroK8s](../microk8s.md) |
 

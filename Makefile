@@ -28,7 +28,8 @@ prueba-anonimizacion: .env ## Evalúa las políticas de privacidad contra el pro
 	$(COMPOSE) --profile privacidad run --rm evaluacion
 
 prueba-local: .env ## Prueba de humo del modo local: cada local/<rol> responde
-	$(COMPOSE) up -d --build --wait
+	$(COMPOSE) up -d --build --wait litellm $(MOTOR)
+	$(if $(filter ollama,$(MOTOR)),$(COMPOSE) run --rm ollama-descarga)
 	$(COMPOSE) --profile privacidad build simulador
 	$(COMPOSE) run --rm --entrypoint python evaluacion humo_local.py
 

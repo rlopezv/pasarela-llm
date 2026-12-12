@@ -8,9 +8,9 @@ distro.
 
 El estado de referencia general del repositorio es Linux con Docker 29 y sin
 GPU. En WSL2 con Docker Desktop se ha validado el arranque con GPU y la prueba
-de humo de los cuatro alias locales (`local/<rol>`) usando Ollama en una RTX
-5060 Ti de 16 GB. La validación con vLLM sigue pendiente; véase
-[`ROADMAP.md`](../../../ROADMAP.md).
+de humo de los cuatro alias locales (`local/<rol>`) con Ollama y vLLM en una
+RTX 5060 Ti de 16 GB. La configuración y medidas de vLLM están en el
+[resultado de referencia](../../resultados/2026-12-12-vllm-wsl2.md).
 
 ## 1. Comprobar y preparar WSL2
 

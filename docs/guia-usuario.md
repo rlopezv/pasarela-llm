@@ -45,9 +45,8 @@ y usarla después del prefijo `sk-`.
 
 Docker Compose lee `.env` automáticamente porque los comandos indican
 `--project-directory .`. La pasarela usa de ahí la clave maestra, el puerto y
-la configuración del motor/modelos. Para la prueba inicial en CPU, edita las
-variables existentes con estos valores; así la configuración también servirá
-para los siguientes arranques:
+la configuración del motor/modelos. Para seguir el recorrido inicial en CPU
+con Ollama, edita las variables existentes con estos valores:
 
 ```text
 MOTOR_LOCAL=ollama
@@ -63,6 +62,11 @@ Compose usa `.env` para interpolar los valores al crear los contenedores. La
 terminal, en cambio, **no** importa `.env` como variables del shell; por eso el
 paso de `curl` pedirá la clave por separado.
 
+Si vas a usar vLLM desde el principio, en lugar de esos valores configura
+`MOTOR_LOCAL=vllm` y las variables de modelo indicadas en
+[Elegir motor local](despliegues/docker.md#elegir-motor-local). vLLM requiere
+GPU NVIDIA.
+
 Valida la sintaxis y la configuración antes de arrancar. Si todo va bien, el
 comando termina con `Comprobaciones superadas.`; si falla, Make muestra el
 error y devuelve un código de salida distinto de cero:
@@ -73,30 +77,36 @@ make comprobar
 
 ## 3. Arranca la plataforma base
 
-Este comando inicia LiteLLM, Ollama y la descarga del modelo. No inicia
-Presidio, el proveedor simulado ni el evaluador del escenario de privacidad:
+Arranca el motor seleccionado en `.env` junto con LiteLLM. Para el ejemplo
+Ollama en CPU configurado en el paso anterior:
 
 ```bash
-docker compose --project-directory . \
-  -f despliegue/docker/compose.yaml \
-  --profile ollama up -d --build
+make arrancar GPU=0
 ```
 
-La primera vez se descargan imágenes Docker y el modelo de Ollama. Espera a que
-termine la descarga y comprueba qué servicios están activos:
+Si configuraste vLLM, o quieres usar GPU con Ollama, ejecuta `make arrancar`
+(GPU está activada por defecto). Antes, valida el acceso a la GPU siguiendo la
+guía de tu [entorno](despliegues/entornos/README.md).
+
+La primera vez se descargan imágenes y el modelo, lo que puede tardar.
+Comprueba el estado con `make estado` y los registros de LiteLLM con
+`make registros`. En Ollama, los registros de descarga se consultan con:
 
 ```bash
-docker compose --project-directory . -f despliegue/docker/compose.yaml \
-  --profile ollama ps -a
 docker compose --project-directory . -f despliegue/docker/compose.yaml \
   --profile ollama logs --tail=50 ollama-descarga
-docker compose --project-directory . -f despliegue/docker/compose.yaml \
-  --profile ollama config --services
 ```
 
-La lista del último comando debe incluir `litellm`, `ollama` y
-`ollama-descarga`, y no debe incluir `presidio-analizador`,
-`presidio-anonimizador`, `simulador` ni `evaluacion`.
+En vLLM, consulta los del motor con:
+
+```bash
+docker compose --project-directory . -f despliegue/docker/compose.yaml \
+  -f despliegue/docker/compose.gpu.yaml \
+  --profile vllm logs --tail=80 vllm
+```
+
+El arranque base no inicia Presidio, el proveedor simulado ni el evaluador del
+escenario de privacidad.
 
 ## 4. Envía una petición de prueba
 
@@ -116,14 +126,15 @@ unset LITELLM_MASTER_KEY
 ```
 
 Una respuesta HTTP correcta con contenido confirma que la petición llegó a
-LiteLLM y al modelo local. La pasarela solo se publica en `127.0.0.1`. El
-modelo pequeño sirve para esta comprobación, no para evaluar calidad ni
+LiteLLM y al modelo local configurado. La pasarela solo se publica en
+`127.0.0.1`. Esta petición solo comprueba el recorrido; no evalúa calidad ni
 rendimiento.
 
 ## 5. Ejecuta el escenario de privacidad (opcional)
 
 Esta prueba es independiente del arranque base y solo usa datos sintéticos.
-Necesita la clave maestra configurada en `.env`; no necesita arrancar Ollama:
+Necesita la clave maestra configurada en `.env`; no necesita arrancar un motor
+local:
 
 ```bash
 make prueba-anonimizacion GPU=0
@@ -133,48 +144,47 @@ Activa Presidio, el proveedor simulado y el evaluador. Genera un informe de
 fugas y falla si no se cumplen las comprobaciones implementadas. Más detalles
 en [Privacidad y anonimización](escenarios/privacidad.md).
 
-## 6. Para GPU o vLLM
+## 6. Elegir motor y usar GPU
 
-Primero completa el arranque base en CPU. Después valida por separado el
-passthrough de GPU desde el runtime y sigue la
-[guía de Docker Compose](despliegues/docker.md) para añadir el fichero de
-GPU y elegir el perfil `ollama` o `vllm`.
+La selección del motor se configura con `MOTOR_LOCAL` y las variables del
+modelo en `.env`, siguiendo
+[Elegir motor local](despliegues/docker.md#elegir-motor-local). La selección
+determina el perfil de Compose y si hace falta GPU:
 
-vLLM requiere GPU NVIDIA y una imagen compatible con CUDA 13. La GPU en WSL2
-con Ollama y vLLM está pendiente de validación en este repositorio; consulta
-la [matriz de entornos](despliegues/entornos/README.md) antes de asumir que
-está probada.
+| Motor | Perfil | GPU |
+|---|---|---|
+| Ollama | `ollama` | Opcional |
+| vLLM | `vllm` | NVIDIA obligatoria |
 
-## 7. Arrancar en otra sesión y detener la plataforma
-
-La configuración del modelo permanece en `.env`, así que en una sesión futura
-puedes arrancar la misma plataforma base repitiendo:
-
-```bash
-docker compose --project-directory . \
-  -f despliegue/docker/compose.yaml \
-  --profile ollama up -d --build
-```
-
-Los contenedores permanecen en segundo plano. Para ver estado o registros:
+Para usar GPU, valida primero su acceso siguiendo la guía de tu
+[entorno](despliegues/entornos/README.md). Después, desde la raíz del
+repositorio, arranca y prueba los alias locales:
 
 ```bash
-docker compose --project-directory . -f despliegue/docker/compose.yaml \
-  --profile ollama ps
-docker compose --project-directory . -f despliegue/docker/compose.yaml \
-  --profile ollama logs -f litellm
+make arrancar             # usa el motor de .env; GPU=1 por defecto
+make prueba-local
 ```
 
-Para detener los contenedores sin borrar el modelo descargado:
+vLLM necesita GPU NVIDIA y una imagen compatible con CUDA 13. Se ha validado
+con GPU en WSL2 en una RTX 5060 Ti de 16 GB; consulta la
+[matriz de entornos](despliegues/entornos/README.md) y el
+[resultado medido](resultados/2026-12-12-vllm-wsl2.md). Esta prueba no implica
+que cualquier GPU o configuración sea compatible.
+
+## 7. Gestionar la plataforma
+
+Los comandos `make` usan el motor configurado en `MOTOR_LOCAL` en `.env`, por
+lo que sirven tanto para Ollama como para vLLM:
 
 ```bash
-docker compose --project-directory . -f despliegue/docker/compose.yaml \
-  --profile ollama down
+make arrancar
+make estado
+make registros
+make parar
 ```
 
-El comando `down` detiene y elimina los contenedores, pero conserva la caché
-del modelo. No uses `make limpiar` ni `docker compose down -v` si quieres
-conservar los modelos descargados.
+`make parar` detiene y elimina los contenedores, pero conserva los modelos y
+las cachés descargados. No uses `make limpiar` si quieres conservarlos.
 
 ## Problemas habituales
 
@@ -182,23 +192,22 @@ conservar los modelos descargados.
   ha ejecutado en este directorio o falló antes de crear los servicios.
   Comprueba que sigues en la raíz del repositorio y ejecuta de nuevo el
   comando del paso 3. Si devuelve un error, resuélvelo antes de probar `curl`.
-- **LiteLLM aparece como `Exited` o reiniciándose:** consulta
-  `docker compose --project-directory . -f despliegue/docker/compose.yaml --profile ollama logs --tail=80 litellm`.
+- **LiteLLM aparece como `Exited` o reiniciándose:** ejecuta `make registros`.
   Comprueba en particular que `LITELLM_MASTER_KEY` está definida en `.env`;
   no compartas su valor al pedir ayuda.
-- **`ollama-descarga` aparece como `Exited (0)`:** es normal si ya terminó de
-  descargar el modelo. Si tiene otro código de salida, mira sus registros con
-  `docker compose --project-directory . -f despliegue/docker/compose.yaml --profile ollama logs --tail=80 ollama-descarga`.
-- **`curl` no conecta aunque LiteLLM esté en ejecución:** consulta el puerto
-  publicado con `docker compose --project-directory . -f despliegue/docker/compose.yaml --profile ollama port litellm 4000`.
-  Si configuraste `PASARELA_PUERTO`, usa ese puerto en la URL de `curl`.
+- **El motor local no termina de arrancar:** consulta `make estado` y
+  `make registros`. En Ollama, `ollama-descarga` con estado `Exited (0)` indica
+  que la descarga terminó; en vLLM, la primera carga puede tardar varios
+  minutos.
+- **`curl` no conecta aunque LiteLLM esté en ejecución:** comprueba `make estado`
+  y el puerto configurado en `PASARELA_PUERTO` en `.env`.
 - **Falta `LITELLM_MASTER_KEY`:** revisa que esté definida en `.env`.
 - **Docker no conecta con el daemon:** comprueba que Docker Engine o Docker
   Desktop esté arrancado y que la terminal use el runtime correcto.
 - **El puerto 4000 ya está ocupado:** detén el servicio que lo usa o configura
   otro `PASARELA_PUERTO` en `.env`.
-- **La descarga no avanza:** revisa `ollama-descarga` y que el runtime tenga
-  salida a los registros de imágenes y Ollama pueda descargar el modelo.
+- **La descarga no avanza:** revisa `make registros` y que el runtime tenga
+  salida a los registros de imágenes y al repositorio de modelos del motor elegido.
 - **No se ve la GPU:** comprueba primero `nvidia-smi` en el host/WSL y luego
   la prueba de GPU en un contenedor de la guía de [WSL2](despliegues/entornos/wsl2.md).
 
