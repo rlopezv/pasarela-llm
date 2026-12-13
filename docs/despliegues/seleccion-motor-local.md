@@ -25,6 +25,18 @@ rápido o menos consumidor de recursos. No hemos publicado una comparación
 controlada de ambos motores con el mismo modelo, cuantización, contexto y
 concurrencia.
 
+## Prueba de instalación de un modelo abliterated
+
+El 13 de diciembre de 2026 se validó con Ollama 0.40.16 la descarga de
+`huihui_ai/qwen3-abliterated:14b-q4_K_M` (9,0 GB) mediante el servicio
+`ollama-descarga` y la variable temporal `MODELOS_OLLAMA`. El modelo apareció
+en `ollama list` y respondió a una inferencia directa con `ollama run`.
+
+La prueba demuestra que este artefacto se puede instalar y ejecutar en el
+entorno probado. No evalúa su calidad para tareas concretas ni garantiza que no
+produzca rechazos o que carezca de otros controles. La selección de modelos se
+pospone hasta definir tareas y criterios de evaluación.
+
 ## Comparación en la configuración actual
 
 | Criterio | Ollama | vLLM |

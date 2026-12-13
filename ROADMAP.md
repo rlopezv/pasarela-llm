@@ -2,7 +2,7 @@
 
 | Revisado | Estado |
 |---|---|
-| 12 de diciembre de 2026 | Fase 1 probada en WSL2 con GPU: Ollama y vLLM; primer punto de Fase 2 (Postgres/UI) validado en Compose aislado |
+| 13 de diciembre de 2026 | Fase 1 probada en WSL2 con GPU: Ollama y vLLM; Fase 2 cerrada: Postgres/UI y prueba de instalación y ejecución de un modelo abliterated con Ollama |
 
 Este repositorio sustituye a `ollama-environment`, que se archivará cuando la fase 1 funcione en el equipo del autor. Sirve también de base para el banco de pruebas V1 de la [guía](https://github.com/rlopezv/guia-flujos-agentes) (modelos locales por rol).
 
@@ -27,16 +27,15 @@ Este repositorio sustituye a `ollama-environment`, que se archivará cuando la f
 - [x] Postgres para estado de LiteLLM, claves virtuales, presupuestos y registro
   de gasto; habilitar y validar su UI (`/ui`). Fijar versiones de imagen,
   persistir datos, mantener la base en la red interna y no publicar su puerto.
-- [ ] Hacer una preselección experimental de modelos locales por rol
-  (`razonamiento`, `implementacion`, `revision`, `ligero`), empezando con
-  Ollama en el hardware probado. Comparar calidad por tarea, uso de herramientas,
-  licencia y memoria real (pesos, contexto y caché KV); usar corpus sintéticos.
-  Candidatos propuestos, aún sin verificar: Qwen3-abliterated 14B,
-  Gemma 4 26B-A4B Uncensored, Gemma3-Instruct-Abliterated 12B y Dolphin
-  Mistral Nemo 12B. Comparar patrones de rechazo observables y distinguir las
-  declaraciones de las fichas de lo medido; “abliterated” y “uncensored” no
-  garantizan capacidad ni ausencia de controles. Esta preselección no cambia
-  todavía los valores predeterminados ni la configuración para vLLM.
+- [x] Validar con Ollama que se puede descargar mediante `MODELOS_OLLAMA` y
+  ejecutar un modelo abliterated: `huihui_ai/qwen3-abliterated:14b-q4_K_M`.
+  La descarga terminó correctamente, Ollama lo listó y respondió a una
+  inferencia directa. Esto valida instalación y ejecución, no su calidad,
+  seguridad ni adecuación a un rol.
+
+La selección y comparación de modelos por rol se aplaza hasta definir las tareas
+concretas y sus criterios de evaluación; no se presupone que exista un modelo
+universalmente mejor.
 
 ## Fase 3 · Clientes
 
@@ -62,10 +61,11 @@ Este repositorio sustituye a `ollama-environment`, que se archivará cuando la f
 
 ## Fase 5 · Endurecimiento y observabilidad
 
-- [ ] Cerrar y fijar la selección de modelos locales por rol
-  (`razonamiento`, `implementacion`, `revision`, `ligero`) y su mapeo por motor.
-  Validar Ollama y vLLM por separado: pueden requerir formatos, cuantizaciones
-  o artefactos distintos. Mantener los alias de la pasarela y la
+- [ ] Cuando estén definidas las tareas y sus criterios, evaluar modelos locales
+  adecuados para ellas y fijar, si procede, el mapeo por rol
+  (`razonamiento`, `implementacion`, `revision`, `ligero`) y por motor. Validar
+  Ollama y vLLM por separado: pueden requerir formatos, cuantizaciones o
+  artefactos distintos. Mantener los alias de la pasarela y la
   intercambiabilidad para los clientes, sin exigir los mismos pesos en ambos
   motores. Confirmar versiones, licencias, compatibilidad, calidad, uso de
   herramientas y memoria en el hardware objetivo.

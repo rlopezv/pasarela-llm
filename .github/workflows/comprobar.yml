@@ -23,6 +23,7 @@ jobs:
         run: |
           cat > .env <<'EOF'
           LITELLM_MASTER_KEY=sk-ci-synthetic-only
+          LITELLM_DB_PASSWORD=postgres-ci-synthetic-only
           MOTOR_LOCAL=ollama
           MODELOS_OLLAMA=
           LOCAL_MODELO_PRINCIPAL=ollama_chat/qwen2.5:0.5b
